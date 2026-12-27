@@ -1,0 +1,27 @@
+services:
+  # FastAPI backend
+  - type: web
+    name: silver-assist-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: CORS_ORIGINS
+        value: https://silver-assist-frontend.onrender.com
+
+  # React + Vite frontend
+  - type: web
+    name: silver-assist-frontend
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    rootDir: frontend
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://silver-assist-api.onrender.com
+      - key: VITE_WS_URL
+        value: wss://silver-assist-api.onrender.com/ws/live
